@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apply to a school · CramNerd</title>
+<meta name="description" content="Apply for admission to a CramNerd school and follow your application.">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#FFF8EA">
+<style>
+  /* CramNerd's public application page. Parents apply with the school's code (?school=cn-test) and follow the
+     application with their private link (?t=…). It talks only to CramNerd's public database functions with the
+     publishable key (admission_form, submit_admission, track_admission, reply_admission, track_admission_appointment, reply_admission_appointment,
+     admission_files_for, admission_file_start, admission_file_done, admission_has_prospectus, and uploads into the 'admissions' bucket's one-time slots); the server checks
+     everything. No sign-in, no cookies. */
+  :root { --page: #F5F4F0; --card: #ffffff; --ink: #0F1226; --muted: #5B5F75; --faint: #8B8FA3; --line: rgba(15,18,38,.1);
+          --brand: #16855A; --brand-2: #E3F2EA; --amber: #B9770E; --coral: #C9443D; --hl: #FFD84D; color-scheme: light; }
+  /* Light only, like the app and cramnerd.com. */
+  * { box-sizing: border-box }
+  body { margin: 0; background: linear-gradient(#FFF8EA, var(--page) 320px); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif }
+  h1, .brand { font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -.01em; margin-bottom: 28px; color: var(--ink); text-decoration: none }
+  .brand img { width: 34px; height: 34px; border-radius: 10px; box-shadow: 0 2px 6px rgba(15,18,38,.15) }
+  .foot { margin-top: 32px; font-size: 13px; color: var(--faint) } .foot a { color: var(--muted) }
+  h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 6px }
+  .sub { color: var(--muted); margin: 0 0 24px }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-bottom: 16px }
+  .card h2 { font-size: 16px; margin: 0 0 14px }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px }
+  input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .grid > div { min-width: 0 }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr } }
+  .field { margin-bottom: 12px }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink); font-weight: 500 }
+  .check input { width: 18px; height: 18px; margin-top: 2px; flex: none }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 14px; padding: 13px 18px; cursor: pointer; background: var(--brand); color: #fff; width: 100% }
+  button.secondary { background: var(--brand-2); color: var(--brand) } button:disabled { opacity: .5; cursor: default }
+  .row { display: flex; gap: 10px } .row > * { flex: 1 }
+  .muted { color: var(--muted) } .small { font-size: 14px } .tiny { font-size: 12px; color: var(--faint) }
+  .error { color: var(--coral); font-weight: 600; font-size: 14px; margin: 8px 0 0 }
+  .pill { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--brand-2); color: var(--brand) }
+  .pill.amber { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber) }
+  .pill.coral { background: color-mix(in srgb, var(--coral) 15%, transparent); color: var(--coral) }
+  .ref { font-size: 22px; font-weight: 800; letter-spacing: .02em; background: var(--hl); color: #13151f; padding: 2px 8px; border-radius: 6px }
+  .link { word-break: break-all; font-size: 13px; background: var(--page); border: 1px dashed var(--line); border-radius: 10px; padding: 10px; margin: 8px 0 }
+  .hidden { display: none }
+  .doc { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line) } .doc:first-of-type { border-top: 0 }
+  .doc .nm { flex: 1; min-width: 0; font-size: 14px } .doc .st { font-size: 12px; color: var(--faint) }
+  .doc button { width: auto; padding: 8px 12px; font-size: 14px }
+  a.dl { display: inline-block; font-weight: 700; border-radius: 14px; padding: 11px 16px; background: var(--brand-2); color: var(--brand); text-decoration: none; margin-top: 6px }
+  /* Embedded on a school's own website (embed.js): no CramNerd header, transparent, height sent to the page. */
+  html.embed body { background: transparent } html.embed main { padding: 4px 2px 8px } html.embed .brand { display: none }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="/"><img src="/assets/favicon.png" alt="">CramNerd</a>
+  <div id="view">Loading…</div>
+  <p class="foot">Your application goes only to the school you chose. <a href="/privacy">Privacy</a> · <a href="/support">Help</a></p>
+</main>
+<script>
+const URL_ = 'https://xswsjedyarmpkfnbztnk.supabase.co'
+const KEY = 'sb_publishable_5SVeZ8wySWpLIxYd1hvNYA_vFZHBB99'   // publishable by design; the database checks everything
+const view = document.getElementById('view')
+const params = new URLSearchParams(location.search)
+// Embedded with embed.js (?embed=1, inside a frame): only on the websites the school listed (Setup & form › Your website).
+const EMBED = params.get('embed') === '1' && window.top !== window.self
+if (EMBED) {
+  document.documentElement.classList.add('embed')
+  const tell = () => parent.postMessage({ cramnerd: 'apply-height', h: document.documentElement.scrollHeight }, '*')
+  new ResizeObserver(tell).observe(document.body); addEventListener('load', tell)
+}
+const hostOfParent = () => { try { return new URL((location.ancestorOrigins && location.ancestorOrigins[0]) || document.referrer).hostname.toLowerCase() } catch { return '' } }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const cedis = n => 'GH₵' + Number(n).toLocaleString('en-GH', { maximumFractionDigits: 2 })
+const day = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''
+
+async function rpc(fn, body) {
+  const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const data = await r.json().catch(() => null)
+  if (!r.ok) throw new Error((data && data.message) || 'error')
+  return data
+}
+const problems = { closed: 'Admissions at this school are closed.', level_closed: "That class isn't taking applications.", level_full: 'That class is full.',
+  consent_required: 'Please tick the consent box.', bad_phone: "That phone number doesn't look right. Use a Ghana number like 024 123 4567.",
+  bad_email: "That e-mail address doesn't look right.", bad_birth_date: 'Check the date of birth.', duplicate: 'This child has already applied with this phone number. Use the link you got then.',
+  busy: 'Too many applications right now. Please try again in an hour.', not_found: "We couldn't find that school code.", nothing_to_answer: 'This was already answered.' }
+const say = e => { const k = Object.keys(problems).find(k => e.message.includes(k)); return k ? problems[k] : "Something went wrong. Check your connection and try again." }
+
+async function showForm(slug) {
+  let f
+  try { f = await rpc('admission_form', { p_slug: slug }) } catch { view.innerHTML = '<p class="error">Couldn\'t load the form. Check your connection and reload.</p>'; return }
+  if (!f) { view.innerHTML = `<h1>School not found</h1><p class="sub">Check the school code in the link you were given.</p>`; return }
+  if (EMBED && !(f.embed_sites || []).includes(hostOfParent())) {
+    const out = `${location.origin}${location.pathname}?school=${encodeURIComponent(slug)}`
+    view.innerHTML = `<h1>Apply to ${esc(f.school)}</h1><p class="sub">This form opens on CramNerd.</p><a class="dl" href="${esc(out)}" target="_blank" rel="noopener">Open the application form</a>`
+    return
+  }
+  if (!f.open || !f.levels.length) { view.innerHTML = `<h1>${esc(f.school)}</h1><p class="sub">Admissions are closed at the moment. Please check with the school.</p>`; return }
+  view.innerHTML = `
+    <h1>Apply to ${esc(f.school)}</h1>
+    <p class="sub">${f.closes_on ? `Applications close ${esc(day(f.closes_on))}. ` : ''}It takes about 5 minutes.${f.note ? `<br>${esc(f.note)}` : ''}</p>
+    <form id="apply" novalidate>
+      <div class="card"><h2>The child</h2>
+        <div class="grid"><div class="field"><label for="first">First name</label><input id="first" required maxlength="60" autocomplete="off"></div>
+          <div class="field"><label for="last">Last name</label><input id="last" required maxlength="60" autocomplete="off"></div></div>
+        <div class="grid"><div class="field"><label for="born">Date of birth</label><input id="born" type="date"></div>
+          <div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Choose…</option><option value="F">Girl</option><option value="M">Boy</option></select></div></div>
+        <div class="field"><label for="level">Class applying for</label><select id="level">${f.levels.map(l => `<option value="${l.level}">${esc(l.name)}${Number(l.fee) > 0 ? ` · form fee ${cedis(l.fee)}` : ' · free'}</option>`).join('')}</select></div>
+        <div class="grid"><div class="field"><label for="prev">Previous school</label><input id="prev" maxlength="120"></div>
+          <div class="field"><label for="avg">Last term's average % (if known)</label><input id="avg" inputmode="decimal" maxlength="5"></div></div>
+      </div>
+      <div class="card"><h2>Parent or guardian</h2>
+        <div class="grid"><div class="field"><label for="gname">Full name</label><input id="gname" required maxlength="80" autocomplete="name"></div>
+          <div class="field"><label for="relation">Relationship</label><select id="relation"><option value="mother">Mother</option><option value="father">Father</option><option value="guardian">Guardian</option></select></div></div>
+        <div class="grid"><div class="field"><label for="phone">Phone</label><input id="phone" required inputmode="tel" autocomplete="tel" placeholder="024 123 4567"></div>
+          <div class="field"><label for="email">E-mail (optional)</label><input id="email" type="email" autocomplete="email"></div></div>
+        <div class="field"><label for="msg">Anything the school should know (optional)</label><textarea id="msg" rows="3" maxlength="1000"></textarea></div>
+        <label class="check"><input id="consent" type="checkbox"> I am the child's parent or guardian and agree that the school may use these details to consider this application.</label>
+      </div>
+      <button id="send" type="submit">Send application</button>
+      <p id="err" class="error hidden"></p>
+    </form>`
+  document.getElementById('apply').addEventListener('submit', async ev => {
+    ev.preventDefault()
+    const v = id => document.getElementById(id).value.trim(), err = document.getElementById('err'), btn = document.getElementById('send')
+    err.classList.add('hidden')
+    if (!v('first') || !v('last') || !v('gname') || !v('phone')) { err.textContent = "Fill in the child's name and the parent's name and phone."; err.classList.remove('hidden'); return }
+    btn.disabled = true; btn.textContent = 'Sending…'
+    try {
+      const r = await rpc('submit_admission', { p_slug: slug, p: { first_name: v('first'), last_name: v('last'), born_on: v('born'), gender: v('gender'), level: Number(v('level')),
+        previous_school: v('prev'), average: v('avg'), guardian_name: v('gname'), relation: v('relation'), guardian_phone: v('phone'), guardian_email: v('email'),
+        message: v('msg'), consent: document.getElementById('consent').checked } })
+      const link = `${location.origin}${location.pathname}?t=${r.token}`
+      view.innerHTML = `
+        <h1>Application sent</h1><p class="sub">${esc(r.school)} has your application.</p>
+        <div class="card"><div class="muted small">Your reference</div><div style="margin:6px 0 14px"><span class="ref">${esc(r.reference)}</span></div>
+          ${Number(r.fee) > 0 ? `<p class="small"><strong>Form fee ${cedis(r.fee)}:</strong> pay it below if the school takes online payments, or at the school office with your reference. The school looks at your application once it's paid.</p>` : ''}
+          <p class="small"><strong>Keep this private link</strong> to follow your application and answer the school. Anyone with it can see the application.</p>
+          <div class="link">${esc(link)}</div>
+          <div class="row"><button class="secondary" id="copy">Copy link</button><button id="open">Follow application</button></div></div>
+        <div id="pay"></div><div id="docs"></div>`
+      if (Number(r.fee) > 0) showPay(r.token, () => { location.href = link })
+      showDocs(r.token)
+      document.getElementById('copy').onclick = () => navigator.clipboard?.writeText(link).then(() => { document.getElementById('copy').textContent = 'Copied' })
+      document.getElementById('open').onclick = () => { if (EMBED) window.open(link, '_blank', 'noopener'); else location.href = link }
+    } catch (e) { err.textContent = say(e); err.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'Send application' }
+  })
+}
+
+async function showTrack(token) {
+  let a
+  let ap = null, pros = false
+  try { [a, ap, pros] = await Promise.all([rpc('track_admission', { p_token: token }), rpc('track_admission_appointment', { p_token: token }), rpc('admission_has_prospectus', { p_token: token }).catch(() => false)]) } catch { view.innerHTML = '<p class="error">Couldn\'t load your application. Check your connection and reload.</p>'; return }
+  if (!a) { view.innerHTML = `<h1>Application not found</h1><p class="sub">Check that you opened the full link you were given.</p>`; return }
+  const status = a.status === 'admitted' ? '<span class="pill">Admitted</span>' : a.status === 'declined' ? '<span class="pill coral">Not admitted</span>'
+    : a.status === 'offer' ? (a.parent_reply === 'accepted' ? '<span class="pill">Offer accepted</span>' : a.parent_reply === 'declined' ? '<span class="pill coral">Offer declined</span>' : '<span class="pill amber">The school offers another class</span>')
+    : '<span class="pill amber">Being considered</span>'
+  let body = ''
+  const owes = Number(a.fee_due) > 0 && !a.fee_paid && a.status !== 'declined' && a.status !== 'admitted'
+  if (a.status === 'new') body = owes ? `<p class="small">The form fee is <strong>${cedis(a.fee_due)}</strong>. Pay it below if the school takes online payments, or at the school office with your reference. The school decides once it's paid.</p>` : `<p class="small">The school will look at the application. Check back here.</p>`
+  if (a.status === 'offer') body = `<p class="small">${esc(a.school)} offers <strong>${esc(a.offer_level)}</strong> instead of the class you chose.</p><p class="small muted">“${esc(a.offer_note)}”</p>` +
+    (a.parent_reply ? `<p class="small">You ${a.parent_reply} this offer.${a.parent_reply === 'accepted' ? ' The school will confirm the admission.' : ''}</p>`
+      : `<div class="row"><button class="secondary" id="no">Decline the offer</button><button id="yes">Accept ${esc(a.offer_level)}</button></div><p id="err" class="error hidden"></p>`)
+  if (a.status === 'admitted') body = `<p class="small"><strong>${esc(a.child)}</strong> is admitted to <strong>${esc(a.class)}</strong>. Student ID: <strong>${esc(a.student_no)}</strong>.</p>` +
+    (a.reporting_on ? `<p class="small">Reporting day: <strong>${esc(day(a.reporting_on))}</strong>.</p>` : '') + `<p class="small muted">The school will give you a code to set up the CramNerd app as their parent.</p>`
+  if (a.status === 'declined') body = `<p class="small">${esc(a.school)} couldn't offer a place this time.</p>` + (a.decline_note ? `<p class="small muted">“${esc(a.decline_note)}”</p>` : '')
+  if (pros) body += `<a class="dl" href="${URL_}/functions/v1/cn-prospectus?t=${encodeURIComponent(token)}">Download the prospectus${a.status === 'offer' ? ` for ${esc(a.offer_level)}` : ''}</a>`
+  view.innerHTML = `<h1>${esc(a.child)}</h1><p class="sub">${esc(a.school)} · ${esc(a.level)} · reference ${esc(a.reference)}</p><div class="card"><div style="margin-bottom:12px">${status}</div>${body}</div><div id="pay"></div>${apptCard(a, ap)}<div id="docs"></div>
+    <p class="tiny">Applied ${new Date(a.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Keep this link private.</p>`
+  const answer = async yes => {
+    try { await rpc('reply_admission', { p_token: token, p_accept: yes }); showTrack(token) }
+    catch (e) { const err = document.getElementById('err'); err.textContent = say(e); err.classList.remove('hidden') }
+  }
+  document.getElementById('yes')?.addEventListener('click', () => answer(true))
+  document.getElementById('no')?.addEventListener('click', () => answer(false))
+  const reply = async ok => {
+    try { await rpc('reply_admission_appointment', { p_token: token, p_confirm: ok }); showTrack(token) }
+    catch (e) { const err = document.getElementById('aperr'); err.textContent = say(e); err.classList.remove('hidden') }
+  }
+  if (a.status === 'new' || a.status === 'offer') showDocs(token)
+  if (owes) showPay(token, () => showTrack(token))
+  // Back from Paystack's card page (?reference=…): ask the server how it went.
+  const back = params.get('reference')
+  if (owes && back && /^CN[A-F0-9]{20}$/.test(back)) { params.delete('reference'); params.delete('trxref'); history.replaceState(null, '', `${location.pathname}?${params}`); payWait(token, back, 30, () => showTrack(token)) }
+  document.getElementById('apyes')?.addEventListener('click', () => reply(true))
+  document.getElementById('apno')?.addEventListener('click', () => reply(false))
+}
+
+// Form fee online (migration 62, cn-admissions-pay): mobile money (the network's prompt on the phone) or card (Paystack's
+// page). The amount is the application's fee in the database, plus Paystack's fee if the school chose that. Only the
+// server marks the fee paid, after Paystack confirms it.
+async function payCall(body) {
+  const r = await fetch(`${URL_}/functions/v1/cn-admissions-pay`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const data = await r.json().catch(() => null)
+  if (!r.ok) throw new Error((data && data.message) || "Couldn't reach the payment service. Try again.")
+  return data
+}
+const guessNet = n => { const p = n.replace(/\D/g, '').replace(/^233/, '0').slice(0, 3)
+  return ['024', '025', '053', '054', '055', '059'].includes(p) ? 'mtn' : ['020', '050'].includes(p) ? 'vod' : ['026', '027', '056', '057'].includes(p) ? 'atl' : '' }
+async function showPay(token, done) {
+  const box = document.getElementById('pay'); if (!box) return
+  let o; try { o = await rpc('track_admission_pay', { p_token: token }) } catch { return }
+  if (!o || !o.online) return
+  box.innerHTML = `<div class="card"><h2>Pay the form fee · ${cedis(o.charge)}</h2>
+    <p class="small muted">Paid straight to the school through Paystack. Your PIN and card details are never typed on this page.</p>
+    <div class="field"><label for="pnet">Mobile money</label><select id="pnet"><option value="mtn">MTN MoMo</option><option value="vod">Telecel Cash</option><option value="atl">AirtelTigo Money</option></select></div>
+    <div class="field"><label for="pphone">Mobile money number</label><input id="pphone" inputmode="tel" autocomplete="tel" placeholder="024 123 4567"></div>
+    <div class="row"><button class="secondary" id="pcard">Pay by card</button><button id="pmomo">Pay with mobile money</button></div>
+    <p id="pmsg" class="small hidden"></p><p id="perr" class="error hidden"></p></div>`
+  const phone = document.getElementById('pphone'), net = document.getElementById('pnet')
+  phone.addEventListener('input', () => { const g = guessNet(phone.value); if (g) net.value = g })
+  const err = t => { const e = document.getElementById('perr'); e.textContent = t; e.classList.remove('hidden') }
+  const busy = on => { document.getElementById('pmomo').disabled = on; document.getElementById('pcard').disabled = on }
+  document.getElementById('pmomo').onclick = async () => {
+    document.getElementById('perr').classList.add('hidden')
+    if (phone.value.replace(/\D/g, '').replace(/^233/, '0').length !== 10) return err('Enter a 10-digit mobile money number, like 024 123 4567.')
+    busy(true)
+    try {
+      const s = await payCall({ action: 'start', token, method: 'momo', provider: net.value, phone: phone.value })
+      if (s.status === 'failed') throw new Error(s.display_text || 'The payment was declined. Try again.')
+      const msg = document.getElementById('pmsg'); msg.classList.remove('hidden')
+      msg.innerHTML = `<strong>Approve ${cedis(s.charge)} on your phone.</strong> ${esc(s.display_text || 'Enter your mobile money PIN on the prompt.')} No prompt after a minute? Check the approvals in your mobile money menu.` +
+        (s.status === 'send_otp' ? `<span class="row" style="margin-top:10px"><input id="potp" inputmode="numeric" placeholder="Code"><button id="psend">Send code</button></span>` : '')
+      document.getElementById('psend')?.addEventListener('click', async () => {
+        try { const r = await payCall({ action: 'otp', token, reference: s.reference, otp: document.getElementById('potp').value }); if (r.display_text) msg.append(' ' + r.display_text) } catch (e) { err(e.message) }
+      })
+      payWait(token, s.reference, 180, done, () => busy(false))
+    } catch (e) { err(e.message); busy(false) }
+  }
+  document.getElementById('pcard').onclick = async () => {
+    busy(true)
+    try {
+      const s = await payCall({ action: 'start', token, method: 'card', return_to: location.href })
+      if (EMBED) { window.open(s.authorization_url, '_blank', 'noopener'); payWait(token, s.reference, 600, done, () => busy(false)) }
+      else location.href = s.authorization_url
+    } catch (e) { err(e.message); busy(false) }
+  }
+}
+async function payWait(token, reference, seconds, done, gaveUp) {
+  const until = Date.now() + seconds * 1000
+  while (Date.now() < until) {
+    try {
+      const r = await payCall({ action: 'status', token, reference })
+      if (r.status === 'paid') return done()
+      if (r.status === 'failed' || r.status === 'mismatch') {
+        const e = document.getElementById('perr'); if (e) { e.textContent = r.status === 'failed' ? "The payment didn't go through. Nothing was taken. Try again." : `The amount didn't match, so it wasn't recorded. Give the school reference ${reference}.`; e.classList.remove('hidden') }
+        return gaveUp && gaveUp()
+      }
+    } catch { /* keep trying */ }
+    await new Promise(r => setTimeout(r, 4000))
+  }
+  const m = document.getElementById('pmsg'); if (m) { m.classList.remove('hidden'); m.textContent = "Still waiting for confirmation. If you approved it, this page shows it as paid once it's confirmed. Reload to check." }
+  gaveUp && gaveUp()
+}
+
+// Documents the school asks for (migration 41): PDF, JPG or PNG up to 5 MB, uploaded into a slot the server gives.
+const docProblems = { bad_type: 'Use a PDF, JPG or PNG file.', too_big: 'That file is bigger than 5 MB.', too_many: "That's the most files for this application.",
+  already_decided: 'The school has already decided, so documents are closed.', busy: 'Too many uploads just now. Try again in an hour.' }
+async function showDocs(token) {
+  const box = document.getElementById('docs'); if (!box) return
+  let d; try { d = await rpc('admission_files_for', { p_token: token }) } catch { return }
+  if (!d || !d.documents.length) { box.innerHTML = ''; return }
+  box.innerHTML = `<div class="card"><h2>Documents</h2><p class="small muted" style="margin-top:-6px">The school asks for these. PDF or a clear photo (JPG, PNG), up to 5 MB each. Only the school sees them, and CramNerd deletes them 90 days after a decision not to admit, or a year after admission.</p>` +
+    d.documents.map(x => `<div class="doc"><div class="nm"><strong>${esc(x.name)}</strong>${x.required ? '' : ' <span class="tiny">(optional)</span>'}<div class="st">${x.files ? `✓ ${x.files} sent` : x.required ? 'Not sent yet' : 'Not sent'}</div></div>` +
+      (d.open ? `<label style="margin:0"><input type="file" accept="application/pdf,image/jpeg,image/png" data-doc="${esc(x.id)}" class="hidden"><button type="button" class="secondary" data-pick="${esc(x.id)}">${x.files ? 'Add another' : 'Upload'}</button></label>` : '') + `</div>`).join('') +
+    `<p id="docerr" class="error hidden"></p></div>`
+  box.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => box.querySelector(`input[data-doc="${b.dataset.pick}"]`).click())
+  box.querySelectorAll('input[data-doc]').forEach(inp => inp.onchange = async () => {
+    const file = inp.files[0], err = document.getElementById('docerr'), btn = box.querySelector(`[data-pick="${inp.dataset.doc}"]`); if (!file) return
+    err.classList.add('hidden')
+    const fail = m => { err.textContent = m; err.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'Upload' }
+    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) return fail(docProblems.bad_type)
+    if (file.size > 5242880) return fail(docProblems.too_big)
+    btn.disabled = true; btn.textContent = 'Uploading…'
+    try {
+      const slot = await rpc('admission_file_start', { p_token: token, p_document: inp.dataset.doc, p_mime: file.type, p_bytes: file.size })
+      const up = await fetch(`${URL_}/storage/v1/object/admissions/${slot.path}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': file.type }, body: file })
+      if (!up.ok) throw new Error('upload')
+      await rpc('admission_file_done', { p_token: token, p_file: slot.id })
+      showDocs(token)
+    } catch (e) { const k = Object.keys(docProblems).find(k => String(e.message).includes(k)); fail(k ? docProblems[k] : "Couldn't upload that. Check your connection and try again.") }
+  })
+}
+
+// An interview or entry exam (migration 38), in Ghana time. The parent confirms or asks for another time; never sees the result.
+function apptCard(a, ap) {
+  if (!ap || a.status === 'admitted' || a.status === 'declined') return ''
+  const at = new Date(ap.starts_at), gh = { timeZone: 'Africa/Accra' }
+  const when = at.toLocaleDateString('en-GB', { ...gh, weekday: 'long', day: 'numeric', month: 'long' }) + ' at ' + at.toLocaleTimeString('en-GB', { ...gh, hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase()
+  const exam = ap.kind === 'exam', past = at.getTime() + ap.minutes * 60000 < Date.now()
+  const where = exam ? `<p class="small">Where: <strong>${esc(ap.venue)}</strong>, ${esc(a.school)}</p>`
+    : ap.join_link ? `<p class="small">Online. <a href="${esc(ap.join_link)}" target="_blank" rel="noopener">Join the video call</a> at that time, on a phone or computer, with ${esc(a.child.split(' ')[0])}.</p>`
+    : ap.venue ? `<p class="small">Where: <strong>${esc(ap.venue)}</strong></p>` : `<p class="small">Online. The school will send the link before then.</p>`
+  const answer = ap.done || past ? '' : ap.reply === 'confirmed' ? '<p class="small">You confirmed. See you then!</p>'
+    : ap.reply === 'reschedule' ? '<p class="small">You asked for another time. The school will contact you.</p>'
+    : `<div class="row"><button class="secondary" id="apno">Ask for another time</button><button id="apyes">I'll be there</button></div><p id="aperr" class="error hidden"></p>`
+  return `<div class="card"><h2>${exam ? 'Entry exam' : 'Online interview'}</h2><p class="small"><strong>${esc(when)}</strong> (Ghana time) · ${esc(ap.minutes)} minutes</p>${where}` +
+    (exam && ap.papers?.length ? `<p class="small">Papers: ${esc(ap.papers.join(', '))}</p>` : '') + (ap.bring ? `<p class="small">Bring: ${esc(ap.bring)}</p>` : '') +
+    (ap.note ? `<p class="small muted">“${esc(ap.note)}”</p>` : '') + (ap.done ? '<p class="small muted">Done. The school will let you know its decision.</p>' : '') + answer + '</div>'
+}
+
+if (params.get('t')) showTrack(params.get('t'))
+else if (params.get('school')) showForm(params.get('school'))
+else view.innerHTML = `<h1>Apply to a school</h1><p class="sub">Open the application link your school gave you. It includes the school's code.</p>`
+</script>
+</body>
+</html>
