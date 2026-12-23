@@ -107,7 +107,7 @@ async function showForm(slug) {
       <div class="card"><h2>The child</h2>
         <div class="grid"><div class="field"><label for="first">First name</label><input id="first" required maxlength="60" autocomplete="off"></div>
           <div class="field"><label for="last">Last name</label><input id="last" required maxlength="60" autocomplete="off"></div></div>
-        <div class="grid"><div class="field"><label for="born">Date of birth</label><input id="born" type="date"></div>
+        <div class="grid"><div class="field"><label for="born">Date of birth</label><input id="born" type="date" required max="${new Date().toISOString().slice(0, 10)}"></div>
           <div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Choose…</option><option value="F">Girl</option><option value="M">Boy</option></select></div></div>
         <div class="field"><label for="level">Class applying for</label><select id="level">${f.levels.map(l => `<option value="${l.level}">${esc(l.name)}${Number(l.fee) > 0 ? ` · form fee ${cedis(l.fee)}` : ' · free'}</option>`).join('')}</select></div>
         <div class="grid"><div class="field"><label for="prev">Previous school</label><input id="prev" maxlength="120"></div>
@@ -128,7 +128,7 @@ async function showForm(slug) {
     ev.preventDefault()
     const v = id => document.getElementById(id).value.trim(), err = document.getElementById('err'), btn = document.getElementById('send')
     err.classList.add('hidden')
-    if (!v('first') || !v('last') || !v('gname') || !v('phone')) { err.textContent = "Fill in the child's name and the parent's name and phone."; err.classList.remove('hidden'); return }
+    if (!v('first') || !v('last') || !v('born') || !v('gname') || !v('phone')) { err.textContent = "Fill in the child's name and date of birth, and the parent's name and phone."; err.classList.remove('hidden'); return }
     btn.disabled = true; btn.textContent = 'Sending…'
     try {
       const r = await rpc('submit_admission', { p_slug: slug, p: { first_name: v('first'), last_name: v('last'), born_on: v('born'), gender: v('gender'), level: Number(v('level')),
