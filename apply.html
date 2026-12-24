@@ -85,7 +85,7 @@ async function rpc(fn, body) {
   return data
 }
 const problems = { closed: 'Admissions at this school are closed.', level_closed: "That class isn't taking applications.", level_full: 'That class is full.',
-  consent_required: 'Please tick the consent box.', bad_phone: "That phone number doesn't look right. Use a Ghana number like 024 123 4567.",
+  consent_required: 'Please tick the consent box.', bad_phone: "That phone number doesn't look right. Use a Ghana number like 024 123 4567, or one from abroad with + and the country code, like +44 7911 123456.",
   bad_email: "That e-mail address doesn't look right.", bad_birth_date: 'Check the date of birth.', duplicate: 'This child has already applied with this phone number. Use the link you got then.',
   busy: 'Too many applications right now. Please try again in an hour.', not_found: "We couldn't find that school code.", nothing_to_answer: 'This was already answered.' }
 const say = e => { const k = Object.keys(problems).find(k => e.message.includes(k)); return k ? problems[k] : "Something went wrong. Check your connection and try again." }
@@ -116,7 +116,7 @@ async function showForm(slug) {
       <div class="card"><h2>Parent or guardian</h2>
         <div class="grid"><div class="field"><label for="gname">Full name</label><input id="gname" required maxlength="80" autocomplete="name"></div>
           <div class="field"><label for="relation">Relationship</label><select id="relation"><option value="mother">Mother</option><option value="father">Father</option><option value="guardian">Guardian</option></select></div></div>
-        <div class="grid"><div class="field"><label for="phone">Phone</label><input id="phone" required inputmode="tel" autocomplete="tel" placeholder="024 123 4567"></div>
+        <div class="grid"><div class="field"><label for="phone">Phone</label><input id="phone" required inputmode="tel" autocomplete="tel" placeholder="024 123 4567"><p class="small">Outside Ghana? Start with + and your country code.</p></div>
           <div class="field"><label for="email">E-mail (optional)</label><input id="email" type="email" autocomplete="email"></div></div>
         <div class="field"><label for="msg">Anything the school should know (optional)</label><textarea id="msg" rows="3" maxlength="1000"></textarea></div>
         <label class="check"><input id="consent" type="checkbox"> I am the child's parent or guardian and agree that the school may use these details to consider this application.</label>
@@ -128,6 +128,9 @@ async function showForm(slug) {
     ev.preventDefault()
     const v = id => document.getElementById(id).value.trim(), err = document.getElementById('err'), btn = document.getElementById('send')
     err.classList.add('hidden')
+    // A number from abroad needs its + or 00, so a Ghana number with a digit too many isn't taken for one.
+    const ph = v('phone'), n = ph.replace(/\D/g, '')
+    if (ph && !/^\(?\s*(\+|00)/.test(ph) && !/^(0[1-9]\d{8}|[1-9]\d{8}|2330?\d{9})$/.test(n)) { err.textContent = say({ message: 'bad_phone' }); err.classList.remove('hidden'); return }
     if (!v('first') || !v('last') || !v('born') || !v('gname') || !v('phone')) { err.textContent = "Fill in the child's name and date of birth, and the parent's name and phone."; err.classList.remove('hidden'); return }
     btn.disabled = true; btn.textContent = 'Sending…'
     try {
